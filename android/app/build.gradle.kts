@@ -1,8 +1,18 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// грузим key.properties (если он есть)
+val keystoreProperties = Properties().apply {
+    val keystorePropertiesFile = rootProject.file("key.properties")
+    if (keystorePropertiesFile.exists()) {
+        load(FileInputStream(keystorePropertiesFile))
+    }
 }
 
 android {
@@ -20,21 +30,41 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.example.track_app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = maxOf(flutter.minSdkVersion, 23)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    // ✅ правильный signingConfigs для Kotlin DSL
+    signingConfigs {
+        create("release") {
+            // все значения берём из android/key.properties
+            val storeFilePath = keystoreProperties["storeFile"] as String?
+
+            if (storeFilePath != null) {
+                storeFile = file(storeFilePath)
+            }
+
+            storePassword = (keystoreProperties["storePassword"] ?: "") as String
+            keyAlias = (keystoreProperties["keyAlias"] ?: "") as String
+            keyPassword = (keystoreProperties["keyPassword"] ?: "") as String
+        }
+    }
+
     buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+        // debug оставляем дефолтным
+        getByName("debug") {
+            // тут можно добавить что-то своё, если надо
+        }
+
+        getByName("release") {
+            // 🔐 используем release-подпись
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+            isShrinkResources = false
+            // если у тебя есть proguard-файлы – добавь сюда proguardFiles(...)
         }
     }
 }

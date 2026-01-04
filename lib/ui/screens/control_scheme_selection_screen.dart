@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../rc/control_schemes.dart';
-import 'rc_drive_screen.dart';
+import 'drive/rc_drive_screen.dart';
 import '../widgets/rc_controls.dart';
 
 /// Настройка превью — меняй числа под себя
@@ -22,7 +22,7 @@ class ControlSchemeSelectionScreen extends StatelessWidget {
   final int defaultPort;
   const ControlSchemeSelectionScreen({
     super.key,
-    this.defaultUrl = 'http://192.168.0.158:9081/',
+    this.defaultUrl = 'http://192.168.0.158',
     this.defaultHost = '192.168.0.158',
     this.defaultPort = 52105,
   });
@@ -46,6 +46,7 @@ class ControlSchemeSelectionScreen extends StatelessWidget {
       boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 12, offset: Offset(0, 6))],
     );
 
+    // ВАЖНО: Больше НИКАКИХ портретных локов/обёрток здесь.
     return Scaffold(
       backgroundColor: const Color(0xFF55595D),
       appBar: AppBar(title: const Text('Выберите управление'), backgroundColor: Colors.black87),
